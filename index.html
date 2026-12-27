@@ -132,6 +132,16 @@ html[data-theme="light"] .result{background:linear-gradient(135deg,#ffe9a8,#fff6
 .dicecube{margin:4px auto 10px;width:104px;height:104px;background:linear-gradient(145deg,#ffe45c,#f2b705 55%,#d99a06);border:4px solid #fff3c4;border-radius:18px;box-shadow:0 10px 0 #a86e00,0 18px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-4deg)}
 .dicecube span{font-size:52px;font-weight:900;color:#2e7d32;line-height:1;text-shadow:0 2px 0 #fff}
 .dicecube small{font-weight:800;color:#7a4a00}
+
+.boardbox{transform:perspective(1100px) rotateX(7deg);transform-origin:top center;margin-bottom:14px}
+.pcard{background:linear-gradient(90deg,rgba(20,24,29,.92),rgba(20,24,29,.72));color:#fff;border-color:rgba(255,255,255,.35)}
+html[data-theme="light"] .pcard{background:linear-gradient(90deg,rgba(18,35,58,.92),rgba(18,35,58,.75));color:#fff}
+.pcard .pstats{color:#ffe9a8;font-size:15px;font-weight:700}
+.pcard.me .pname{color:#ffd94d}
+.dicecube{animation:dicebounce 1s ease-in-out infinite alternate}
+@keyframes dicebounce{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(4deg) translateY(-10px)}}
+.coverchars .ccar{font-size:clamp(56px,11vw,92px)}
+.coverchars .cbowser{font-size:clamp(52px,10vw,84px)}
 @media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}}
 @media (max-width:860px){
  .grid2,.below{grid-template-columns:1fr}
@@ -1233,6 +1243,17 @@ function boardSvg(G){
   +'<rect x="690" y="6" width="86" height="44" rx="6" fill="#3f8fe2" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="690" y="6" width="86" height="14" rx="6" fill="#7ab5ee"/>'
   +'<rect x="512" y="12" width="82" height="38" rx="6" fill="#f2c14e" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="512" y="12" width="82" height="12" rx="6" fill="#ffe08a"/></g>';
  parts.push(deco);
+ /* 河流＋橋（像截圖左邊） */
+ parts.push('<path d="M120,-10 Q90,'+(Hh*0.35)+' 130,'+(Hh*0.62)+' Q160,'+(Hh*0.85)+' 120,'+(Hh+10)+'" fill="none" stroke="#7fd4f2" stroke-width="46" opacity=".85"/>'
+  +'<path d="M120,-10 Q90,'+(Hh*0.35)+' 130,'+(Hh*0.62)+' Q160,'+(Hh*0.85)+' 120,'+(Hh+10)+'" fill="none" stroke="#bdefff" stroke-width="30" opacity=".8"/>'
+  +'<g><rect x="52" y="'+(Hh*0.58)+'" width="150" height="26" rx="12" fill="#2b6fe2" stroke="rgba(0,0,0,.3)" stroke-width="3"/>'
+  +'<rect x="52" y="'+(Hh*0.58)+'" width="150" height="10" rx="5" fill="#6db9f2"/></g>');
+ /* 城堡塔＋水管 */
+ parts.push('<g><rect x="330" y="2" width="54" height="58" rx="8" fill="#b8b0a4" stroke="rgba(0,0,0,.35)" stroke-width="3"/>'
+  +'<polygon points="324,6 357,-24 390,6" fill="#8a7f72"/><rect x="346" y="34" width="22" height="26" rx="10" fill="#7a2d1e"/></g>'
+  +'<g fill="#2e9e5b" stroke="rgba(0,0,0,.3)" stroke-width="3"><rect x="716" y="'+(Hh-64)+'" width="34" height="52" rx="5"/><rect x="710" y="'+(Hh-72)+'" width="46" height="16" rx="5"/>'
+  +'<rect x="24" y="'+(Hh-58)+'" width="30" height="46" rx="5"/><rect x="18" y="'+(Hh-66)+'" width="42" height="15" rx="5"/></g>');
+
  /* 黃色彎路：邊緣陰影＋路面 */
  parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="52" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,6)"/>');
  parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.edge+'" stroke-width="50" stroke-linejoin="round" stroke-linecap="round"/>');
@@ -1247,6 +1268,16 @@ function boardSvg(G){
    +'<ellipse cx="'+(q.x-rx*0.3)+'" cy="'+(q.y-ry*0.4)+'" rx="'+(rx*0.45)+'" ry="'+(ry*0.35)+'" fill="rgba(255,255,255,.35)"/>'
    +(spaceMark[t]?'<text x="'+q.x+'" y="'+(q.y+6)+'" text-anchor="middle" font-size="'+(t==="mini"?17:19)+'" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width=".6">'+spaceMark[t]+"</text>":"")
    +"</g>");
+ }
+ /* 粉紅方向箭頭（轉彎處）＋白色柵欄 */
+ for(var r2=1;r2<rows;r2++){
+  var turnIdx=Math.min(L,r2*cols-1),tp=xy(turnIdx);
+  var dir=(r2%2===1)?1:-1;
+  parts.push('<text x="'+tp.x+'" y="'+(tp.y+34)+'" text-anchor="middle" font-size="30" font-weight="900" fill="#ff4fa3" stroke="#fff" stroke-width="1">'+(dir>0?"➤":"◀")+"</text>");
+ }
+ for(var f=0;f<14;f++){
+  var fx=40+((f*173)%720),fy=90+((f*211)%Math.max(80,Hh-140));
+  parts.push('<text x="'+fx+'" y="'+fy+'" font-size="17" opacity=".95">🤍🤍🤍</text>');
  }
  /* 前方 1～6 格白色數字泡泡（像圖裡的路線預覽） */
  for(var n=1;n<=6;n++){
@@ -1269,6 +1300,7 @@ function boardSvg(G){
  parts.push('<g><ellipse cx="'+(vp.x+28)+'" cy="'+(vp.y-8)+'" rx="29" ry="9" fill="rgba(0,0,0,.4)"/>'
   +'<circle cx="'+(vp.x+28)+'" cy="'+(vp.y-30)+'" r="26" fill="rgba(255,255,255,.97)" stroke="#ffc94d" stroke-width="5"/>'
   +'<text x="'+(vp.x+28)+'" y="'+(vp.y-20)+'" text-anchor="middle" font-size="27">'+map.vicon+"</text>"
+  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-46)+'" text-anchor="middle" font-size="17">'+H.seats.map(function(s2,i2){return charOf(i2).icon;}).join("")+"</text>"
   +'<rect x="'+(vp.x-10)+'" y="'+(vp.y-74)+'" width="76" height="17" rx="8" fill="rgba(255,255,255,.94)"/>'
   +'<text x="'+(vp.x+28)+'" y="'+(vp.y-61)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
  return '<svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="'+esc(map.name)+'地圖">'+parts.join("")+"</svg>"
@@ -1344,7 +1376,7 @@ function gameHtml(){
    ?(i===G.bowserSeat?"🎲 骰子 "+G.bowserDiceCount+" 顆":"❤️ "+G.hearts[i]+" 顆愛心")
    :"⭐ "+G.stars[i]+" 小星星";
   var items=G.diceItems[i].length?" · 🎲 "+G.diceItems[i].map(diceLabel).join("、"):"";
-  return '<div class="pcard'+(G.turn===i&&G.phase!=="over"?" turn":"")+(i===C.mySeat?" me":"")+'">'
+  return '<div class="pcard'+(G.turn===i&&G.phase!=="over"?" turn":"")+(i===C.mySeat?" me":"")+'" style="border-left:12px solid '+ch.color+'">'
    +'<div class="pname"><span class="charicon">'+ch.icon+"</span>"+esc(s.name)+(i===C.mySeat?"（你）":"")+(s.isBot?" · 機器人":"")+"</div>"
    +'<div class="pstats">'+(rank?'<span class="rankbadge">'+rank+"</span> ":"")+ch.name+(role?" · "+role:"")+" · "+stats+items+(s.connected?"":" · 未連線")+"</div>"
    +(C.isHost&&!C.solo&&!s.isBot&&i!==C.mySeat&&G.phase!=="over"?'<button type="button" onclick="uiKick('+i+')" style="margin-top:5px;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer">踢出（機器人接手）</button>':"")
