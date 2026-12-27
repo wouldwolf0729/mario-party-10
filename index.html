@@ -146,7 +146,7 @@ function newHost(code,settings,solo){return{code:code,settings:settings,solo:!!s
 /* ===== 瑪利歐派對10 Mario Party 10（網頁連線版） ===== */
 var MAPS={
  park:{name:"蘑菇樂園",en:"Mushroom Park",icon:"🎡",len:42,vehicle:"傳統小火車",vicon:"🚂",miniBoss:"巨大栗寶寶",boss:"吞食花老大",bossGame:"Petey's Bomb Battle",miniGame:"Mega Goomba's Ladder Leap",desc:"遊樂園地圖，適合所有人！幸運格是掛滿小星星的遊樂設施。",event:"遊樂設施轉一圈",c1:"#2e9e5b",c2:"#ffd94d",bowser:true},
- haunted:{name:"幽靈小徑",en:"Haunted Trail",icon:"👻",len:44,vehicle:"魔法雪橇",vicon:"🛷",miniBoss:"鐵錘龜",boss:"害羞幽靈王",bossGame:"King Boo's Tricky Tiles",miniGame:"Sledge Bro's Card Chaos",desc:"黑暗森林地圖，害羞幽靈在等著你！事件格可能被幽靈纏上扣小星星。",event:"害羞幽靈出沒",c1:"#3b2d5c",c2:"#9be7c4",bowser:true},
+ haunted:{name:"幽靈小徑",en:"Haunted Trail",icon:"👻",len:44,vehicle:"魔法雪橇",vicon:"🛷",miniBoss:"鐵錘龜",boss:"害羞幽靈王",bossGame:"King Boo's Tricky Tiles",miniGame:"Sledge Bro's Card Chaos",desc:"黑暗森林地圖，害羞幽靈在等著你！事件格可能被幽靈纏上扣小星星。",event:"害羞幽靈出沒",c1:"#3b2d5c",c2:"#9be7c4",bowser:false},
  waters:{name:"奇幻水域",en:"Whimsical Waters",icon:"🐙",len:42,vehicle:"簡單潛水艇",vicon:"🛥️",miniBoss:"巨大泡泡魚",boss:"巨大烏賊",bossGame:"Mega Blooper's Bubble Battle",miniGame:"Mega Cheep Chomp's Shell Shock",desc:"海底地圖，巨型海鰻的寶箱可能決定你的命運。",event:"巨型海鰻的寶箱",c1:"#146b9e",c2:"#7fe3ff",bowser:true},
  airship:{name:"飛船天空",en:"Airship Central",icon:"🚀",len:44,vehicle:"普通飛機",vicon:"✈️",miniBoss:"巨大鼴鼠",boss:"卡美克",bossGame:"Kamek's Rocket Rampage",miniGame:"Mega Monty Mole's Maze Mischief",desc:"天空地圖，庫巴的飛船準備攻擊！事件格可以開砲反擊拿小星星。",event:"飛船砲擊／大砲反擊",c1:"#4a7fd6",c2:"#ffffff",bowser:false},
  castle:{name:"混亂城堡",en:"Chaos Castle",icon:"🏰",len:46,vehicle:"星星戰車",vicon:"🛡️",miniBoss:"巨大機器庫巴",boss:"庫巴／骨頭庫巴",bossGame:"Bowser's Tank Terror",miniGame:"Mega Mechakoopa's Swing & Stomp",desc:"陷阱滿滿的庫巴城堡地圖！派對模式放出的是黃色奇諾比奧，救他得 20 小星星。",event:"城堡陷阱",c1:"#5c2323",c2:"#ffb347",bowser:true}
@@ -646,7 +646,7 @@ function botStep(){
   if(pending.length){
    handleAction(pending[0],{k:"mini",score:botMiniScore(diff)});
   }
- }else if(G.phase==="result"&&(isBotSeat(H.hostSeat)||isBotSeat(G.turn))){
+ }else if(G.phase==="result"&&isBotSeat(H.hostSeat)){
   continueAfterResult(H.hostSeat);broadcastAll();scheduleBot();
  }
 }
@@ -657,7 +657,7 @@ function scheduleBot(){
  if(G.phase==="roll")need=isBotSeat(G.turn);
  else if(G.phase==="bowserRoll"||G.phase==="bowserConfirm")need=isBotSeat(G.bowserSeat);
  else if(G.phase==="mini"&&G.mini)need=G.mini.players.some(function(i){return G.mini.subs[i]==null&&isBotSeat(i);});
- else if(G.phase==="result")need=isBotSeat(H.hostSeat)||isBotSeat(G.turn);
+ else if(G.phase==="result")need=isBotSeat(H.hostSeat);
  if(need)botTimer=setTimeout(function(){botStep();render();},BOT_DELAYS[H.settings.speed]||1600);
 }
 
@@ -1268,7 +1268,7 @@ function gameHtml(){
   if(G.bowserSeat===C.mySeat)actions='<button class="primary pillbtn" onclick="doAction({k:\'bowserRoll\'})">🔥 擲庫巴骰子（'+G.bowserDiceCount+" 顆）</button>";
  }else if(G.phase==="bowserConfirm"){
   var sum=G.bowserRoll.reduce(function(a,b){return a+b;},0);
-  prompt="庫巴擲出 "+G.bowserRoll.join("＋")+" ＝ "+sum+"，瑪利歐隊在第 "+G.pos+" 格，庫巴在第 "+Math.max(0,G.bowserPos)+" 格。";
+  prompt="庫巴擲出 "+G.bowserRoll.join("＋")+" ＝ "+sum+"，瑪利歐隊在第 "+G.pos+" 格，庫巴在"+(G.bowserPos<0?"起點後方 "+(-G.bowserPos)+" 格":"第 "+G.bowserPos+" 格")+"。";
   if(G.bowserSeat===C.mySeat){
    actions='<button class="primary pillbtn" onclick="doAction({k:\'bowserConfirm\'})">🔥 前進 '+sum+" 格</button>"
     +(G.rerollUsed?"":'<button class="pillbtn" onclick="doAction({k:\'bowserReroll\'})">🎲 重擲一次<small>不滿意可以重擲，整組換掉</small></button>');
@@ -1299,7 +1299,7 @@ function gameHtml(){
  var diffLabel=(DIFFS.filter(function(d){return d[0]===H.settings.difficulty;})[0]||[])[1];
  var speedLabel=(SPEEDS.filter(function(d){return d[0]===H.settings.speed;})[0]||[])[1];
  var sealed=G.mode==="party"?'<p class="sub">🔒 封印庫巴數字：'+(G.bowserFree?(G.map==="castle"?"已救出黃色奇諾比奧":"庫巴已被放出來！"):[1,2,3,4,5,6].map(function(n){return G.sealed.indexOf(n)>=0?n:"·";}).join(" "))+"</p>":"";
- var bowserInfo=G.mode==="bowser"?'<p class="sub">🔥 庫巴在第 '+Math.max(0,G.bowserPos)+" 格，瑪利歐隊在第 "+G.pos+" 格，相差 "+Math.max(0,G.pos-G.bowserPos)+" 格"+(G.homestretch?" · 最後直線！":"")+"</p>":"";
+ var bowserInfo=G.mode==="bowser"?'<p class="sub">🔥 庫巴在'+(G.bowserPos<0?"起點後方 "+(-G.bowserPos)+" 格":"第 "+G.bowserPos+" 格")+"，瑪利歐隊在第 "+G.pos+" 格，相差 "+Math.max(0,G.pos-G.bowserPos)+" 格"+(G.homestretch?" · 最後直線！":"")+"</p>":"";
  return '<div class="topbar"><div class="lastact"><b>上一位玩家行動</b><span>'+esc(G.lastAction||"—")+'</span></div>'
  +'<div class="smallbtns">'+themeBtn()
  +(C.isHost&&G.phase!=="over"?'<button class="danger" onclick="abortGame()">中止遊戲</button>':"")
