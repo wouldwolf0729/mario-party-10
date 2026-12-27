@@ -126,6 +126,12 @@ html[data-theme="light"] .result{background:linear-gradient(135deg,#ffe9a8,#fff6
 .mapcard{box-shadow:0 5px 0 rgba(0,0,0,.28),0 9px 16px rgba(0,0,0,.22);transition:transform .12s}
 .mapcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
 .pcard{box-shadow:0 5px 12px rgba(0,0,0,.25)}
+
+.rankbadge{background:linear-gradient(180deg,#ffe45c,#f2b705);color:#5a3d00;border-radius:6px;padding:0 6px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.lockpill{float:right;background:rgba(20,24,29,.88);color:#fff;border:2px solid #46586c;border-radius:12px;padding:3px 12px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.dicecube{margin:4px auto 10px;width:104px;height:104px;background:linear-gradient(145deg,#ffe45c,#f2b705 55%,#d99a06);border:4px solid #fff3c4;border-radius:18px;box-shadow:0 10px 0 #a86e00,0 18px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-4deg)}
+.dicecube span{font-size:52px;font-weight:900;color:#2e7d32;line-height:1;text-shadow:0 2px 0 #fff}
+.dicecube small{font-weight:800;color:#7a4a00}
 @media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}}
 @media (max-width:860px){
  .grid2,.below{grid-template-columns:1fr}
@@ -1204,45 +1210,67 @@ function boardSvg(G){
   return{x:55+col*98,y:56+row*92};
  }
  var pts=[];for(var i=0;i<=L;i++){var p=xy(i);pts.push(p.x+","+p.y);}
- var sky={park:["#8fdcff","#d8f7c8"],haunted:["#241a44","#3b2d5c"],waters:["#0b4f7c","#146b9e"],airship:["#6db9f2","#cfeaff"],castle:["#3a1518","#6e2424"]}[G.map];
+ var pal={park:{a:"#69c24a",b:"#57ad3c",path:"#f7d154",edge:"#d9a93b"},
+  haunted:{a:"#3f5a46",b:"#33493a",path:"#cbb37a",edge:"#a68d55"},
+  waters:{a:"#2e8fb8",b:"#257aa0",path:"#f2e2a0",edge:"#d9c476"},
+  airship:{a:"#a8dcff",b:"#8fd0fa",path:"#fff3c4",edge:"#e3cf8a"},
+  castle:{a:"#6e4a4a",b:"#5c3d3d",path:"#e8b04b",edge:"#c78f35"}}[G.map];
  var parts=[];
- parts.push('<defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient></defs>');
- parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="16" fill="url(#bsky)"/>');
+ parts.push('<defs><pattern id="checker" width="56" height="56" patternUnits="userSpaceOnUse">'
+  +'<rect width="56" height="56" fill="'+pal.a+'"/><rect width="28" height="28" fill="'+pal.b+'"/><rect x="28" y="28" width="28" height="28" fill="'+pal.b+'"/></pattern></defs>');
+ parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="16" fill="url(#checker)"/>');
+ /* 場景：樹、水管、柵欄、花、建築（依地圖換圖示） */
+ var decoIcons={park:["🌳","🟢","🌷","🏰"],haunted:["🌲","🪦","👻","🎃"],waters:["🪸","🐚","🫧","🐠"],airship:["☁️","🚀","☁️","🌈"],castle:["🌋","🔥","🏰","💀"]}[G.map];
+ var seed=MAP_ORDER.indexOf(G.map)*7+3;
+ function rnd(n){seed=(seed*1103515245+12345)%2147483648;return seed%n;}
  var deco="";
- if(G.map==="park")deco='<text x="24" y="44" font-size="40">🎡</text><text x="720" y="48" font-size="36">🏰</text><text x="380" y="40" font-size="30">🎈</text><text x="60" y="'+(Hh-14)+'" font-size="30">🌷🌻🌷</text><text x="650" y="'+(Hh-14)+'" font-size="30">🎠</text>';
- else if(G.map==="haunted")deco='<circle cx="740" cy="42" r="26" fill="#f5f0d8"/><text x="20" y="48" font-size="38">👻</text><text x="360" y="42" font-size="30">🦇</text><text x="40" y="'+(Hh-14)+'" font-size="30">🪦🌲🪦</text><text x="660" y="'+(Hh-14)+'" font-size="30">🌲🎃</text>';
- else if(G.map==="waters")deco='<text x="24" y="46" font-size="36">🐠</text><text x="720" y="48" font-size="38">🐙</text><text x="380" y="42" font-size="28">🫧🫧</text><text x="40" y="'+(Hh-14)+'" font-size="30">🪸🐚🪸</text><text x="660" y="'+(Hh-14)+'" font-size="30">🦀</text>';
- else if(G.map==="airship")deco='<text x="20" y="48" font-size="38">🚀</text><text x="700" y="50" font-size="36">☁️☁️</text><text x="360" y="44" font-size="30">🌈</text><text x="40" y="'+(Hh-14)+'" font-size="30">☁️☁️</text><text x="670" y="'+(Hh-14)+'" font-size="30">🛩️</text>';
- else deco='<text x="20" y="50" font-size="40">🏰</text><text x="720" y="50" font-size="36">🌋</text><text x="370" y="44" font-size="30">🔥</text><text x="40" y="'+(Hh-14)+'" font-size="30">🌋🔥🌋</text><text x="660" y="'+(Hh-14)+'" font-size="30">💀</text>';
+ for(var d=0;d<26;d++){
+  var dx=24+rnd(752),dy=30+rnd(Math.max(60,Hh-60));
+  deco+='<text x="'+dx+'" y="'+dy+'" font-size="'+(20+rnd(16))+'" opacity=".9">'+decoIcons[d%4]+"</text>";
+ }
+ /* 彩色建築方塊（像圖上方紅藍黃方塊） */
+ deco+='<g><rect x="600" y="6" width="86" height="44" rx="6" fill="#e2603f" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="600" y="6" width="86" height="14" rx="6" fill="#f08a68"/>'
+  +'<rect x="690" y="6" width="86" height="44" rx="6" fill="#3f8fe2" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="690" y="6" width="86" height="14" rx="6" fill="#7ab5ee"/>'
+  +'<rect x="512" y="12" width="82" height="38" rx="6" fill="#f2c14e" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="512" y="12" width="82" height="12" rx="6" fill="#ffe08a"/></g>';
  parts.push(deco);
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,7)"/>');
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+map.c2+'" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>');
+ /* 黃色彎路：邊緣陰影＋路面 */
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="52" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,6)"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.edge+'" stroke-width="50" stroke-linejoin="round" stroke-linecap="round"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.path+'" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/>');
+ var spaceFill={blue:"#2563eb",red:"#e23b3b",lucky:"#22b573",event:"#2563eb",dice:"#f2b705",mini:"#e2603f",star:"#f7d154",ztar:"#4a4a5a",bowserjr:"#3d7a1e",heart:"#ff7eb6",gate:"#ff7847",goal:"#ffe45c",start:"#ffffff",plusdice:"#e2603f",minusdice:"#39c2d7"};
+ var spaceMark={mini:"VS",event:"!",dice:"🎲",star:"★",ztar:"★",lucky:"🍀",bowserjr:"🐢",heart:"♥",gate:"⚔",goal:"🌟",start:"🏁",plusdice:"+🎲",minusdice:"-🎲",blue:"",red:""};
  for(var j=0;j<=L;j++){
-  var q=xy(j),t=G.spaces[j],info=SPACE_INFO[t];
-  var isGate=t==="gate",isGoal=t==="goal",r=isGate||isGoal?31:25;
-  parts.push('<g><ellipse cx="'+q.x+'" cy="'+(q.y+8)+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="rgba(0,0,0,.4)"/>'
-   +'<ellipse cx="'+q.x+'" cy="'+(q.y+5)+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="'+info.color+'" stroke="rgba(0,0,0,.5)" stroke-width="2"/>'
-   +'<ellipse cx="'+q.x+'" cy="'+q.y+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="'+info.color+'" stroke="rgba(255,255,255,.85)" stroke-width="2.5"/>'
-   +'<ellipse cx="'+(q.x-r*0.35)+'" cy="'+(q.y-r*0.38)+'" rx="'+(r*0.42)+'" ry="'+(r*0.2)+'" fill="rgba(255,255,255,.55)"/>'
-   +'<text x="'+q.x+'" y="'+(q.y+7)+'" text-anchor="middle" font-size="'+(isGate||isGoal?27:20)+'">'+info.icon+"</text>"
-   +'<rect x="'+(q.x-17)+'" y="'+(q.y+24)+'" width="34" height="16" rx="8" fill="rgba(255,255,255,.92)" stroke="rgba(0,0,0,.25)"/>'
-   +'<text x="'+q.x+'" y="'+(q.y+36)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#12233a">'+j+"</text></g>");
+  var q=xy(j),t=G.spaces[j];
+  var isGate=t==="gate",isGoal=t==="goal",rx=isGate||isGoal?34:30,ry=isGate||isGoal?22:19;
+  parts.push('<g><ellipse cx="'+q.x+'" cy="'+(q.y+4)+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(0,0,0,.28)"/>'
+   +'<ellipse cx="'+q.x+'" cy="'+q.y+'" rx="'+rx+'" ry="'+ry+'" fill="'+(spaceFill[t]||"#1f9d55")+'" stroke="rgba(255,255,255,.9)" stroke-width="3"/>'
+   +'<ellipse cx="'+(q.x-rx*0.3)+'" cy="'+(q.y-ry*0.4)+'" rx="'+(rx*0.45)+'" ry="'+(ry*0.35)+'" fill="rgba(255,255,255,.35)"/>'
+   +(spaceMark[t]?'<text x="'+q.x+'" y="'+(q.y+6)+'" text-anchor="middle" font-size="'+(t==="mini"?17:19)+'" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width=".6">'+spaceMark[t]+"</text>":"")
+   +"</g>");
+ }
+ /* 前方 1～6 格白色數字泡泡（像圖裡的路線預覽） */
+ for(var n=1;n<=6;n++){
+  var idx=G.pos+n;
+  if(idx>L)break;
+  var b=xy(idx);
+  parts.push('<g><circle cx="'+(b.x+30)+'" cy="'+(b.y-30)+'" r="15" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'
+   +'<polygon points="'+(b.x+20)+","+(b.y-20)+" "+(b.x+28)+","+(b.y-12)+" "+(b.x+34)+","+(b.y-20)+'" fill="#ffffff"/>'
+   +'<text x="'+(b.x+30)+'" y="'+(b.y-24)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#12233a">'+n+"</text></g>");
  }
  if(G.mode==="bowser"&&G.bowserPos>=0){
   var bp=xy(Math.min(L,G.bowserPos));
-  parts.push('<g><ellipse cx="'+(bp.x-28)+'" cy="'+(bp.y-12)+'" rx="24" ry="8" fill="rgba(0,0,0,.4)"/>'
-   +'<circle cx="'+(bp.x-28)+'" cy="'+(bp.y-30)+'" r="23" fill="rgba(255,255,255,.95)" stroke="#3d7a1e" stroke-width="4"/>'
-   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-21)+'" text-anchor="middle" font-size="24">🔥</text>'
-   +'<rect x="'+(bp.x-52)+'" y="'+(bp.y-66)+'" width="48" height="17" rx="8" fill="rgba(255,255,255,.92)"/>'
-   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-53)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4d0e">庫巴</text></g>');
+  parts.push('<g><ellipse cx="'+(bp.x-28)+'" cy="'+(bp.y-10)+'" rx="26" ry="8" fill="rgba(0,0,0,.4)"/>'
+   +'<circle cx="'+(bp.x-28)+'" cy="'+(bp.y-30)+'" r="24" fill="rgba(255,255,255,.95)" stroke="#3d7a1e" stroke-width="4"/>'
+   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-20)+'" text-anchor="middle" font-size="25">🔥</text>'
+   +'<rect x="'+(bp.x-52)+'" y="'+(bp.y-68)+'" width="48" height="17" rx="8" fill="rgba(255,255,255,.94)"/>'
+   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-55)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4d0e">庫巴</text></g>');
  }
  var vp=xy(G.pos);
- parts.push('<g><ellipse cx="'+(vp.x+28)+'" cy="'+(vp.y-10)+'" rx="27" ry="9" fill="rgba(0,0,0,.4)"/>'
-  +'<circle cx="'+(vp.x+28)+'" cy="'+(vp.y-30)+'" r="25" fill="rgba(255,255,255,.97)" stroke="#ffc94d" stroke-width="5"/>'
-  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-20)+'" text-anchor="middle" font-size="26">'+map.vicon+"</text>"
-  +'<rect x="'+(vp.x-8)+'" y="'+(vp.y-72)+'" width="72" height="17" rx="8" fill="rgba(255,255,255,.92)"/>'
-  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-59)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
+ parts.push('<g><ellipse cx="'+(vp.x+28)+'" cy="'+(vp.y-8)+'" rx="29" ry="9" fill="rgba(0,0,0,.4)"/>'
+  +'<circle cx="'+(vp.x+28)+'" cy="'+(vp.y-30)+'" r="26" fill="rgba(255,255,255,.97)" stroke="#ffc94d" stroke-width="5"/>'
+  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-20)+'" text-anchor="middle" font-size="27">'+map.vicon+"</text>"
+  +'<rect x="'+(vp.x-10)+'" y="'+(vp.y-74)+'" width="76" height="17" rx="8" fill="rgba(255,255,255,.94)"/>'
+  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-61)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
  return '<svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="'+esc(map.name)+'地圖">'+parts.join("")+"</svg>"
  +'<div class="legend">'+Object.keys(SPACE_INFO).filter(function(k){
     return G.spaces.indexOf(k)>=0;
@@ -1310,13 +1338,15 @@ function gameHtml(){
   if(!s)return "";
   var ch=charOf(i);
   var role=G.mode==="bowser"?(i===G.bowserSeat?"🔥 庫巴":"瑪利歐隊"):(G.turn===i&&G.phase==="roll"?"隊長":"");
+  var rank="";
+  if(G.mode==="party"){var sorted=G.stars.slice().sort(function(a,b){return b-a;});rank=["1st","2nd","3rd","4th","5th"][sorted.indexOf(G.stars[i])]||"";}
   var stats=G.mode==="bowser"
    ?(i===G.bowserSeat?"🎲 骰子 "+G.bowserDiceCount+" 顆":"❤️ "+G.hearts[i]+" 顆愛心")
    :"⭐ "+G.stars[i]+" 小星星";
   var items=G.diceItems[i].length?" · 🎲 "+G.diceItems[i].map(diceLabel).join("、"):"";
   return '<div class="pcard'+(G.turn===i&&G.phase!=="over"?" turn":"")+(i===C.mySeat?" me":"")+'">'
    +'<div class="pname"><span class="charicon">'+ch.icon+"</span>"+esc(s.name)+(i===C.mySeat?"（你）":"")+(s.isBot?" · 機器人":"")+"</div>"
-   +'<div class="pstats">'+ch.name+(role?" · "+role:"")+" · "+stats+items+(s.connected?"":" · 未連線")+"</div>"
+   +'<div class="pstats">'+(rank?'<span class="rankbadge">'+rank+"</span> ":"")+ch.name+(role?" · "+role:"")+" · "+stats+items+(s.connected?"":" · 未連線")+"</div>"
    +(C.isHost&&!C.solo&&!s.isBot&&i!==C.mySeat&&G.phase!=="over"?'<button type="button" onclick="uiKick('+i+')" style="margin-top:5px;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer">踢出（機器人接手）</button>':"")
    +"</div>";
  }).join("");
@@ -1328,7 +1358,8 @@ function gameHtml(){
    :(myTurn?"輪到你當隊長擲骰子！":"等隊長 "+seatName(G.turn)+" 擲骰子…"))
    +"（車子在第 "+G.pos+"／"+G.len+" 格）";
   if(myTurn){
-   actions='<button class="primary pillbtn" onclick="doAction({k:\'roll\',dice:\'normal\'})">🎲 擲普通骰子（1～6）</button>'
+   actions='<div class="dicecube"><span>'+(G.lastRoll||"?")+'</span><small>普通骰子磚塊</small></div>'
+    +'<button class="primary pillbtn" onclick="doAction({k:\'roll\',dice:\'normal\'})">🎲 擲普通骰子（1～6）</button>'
     +G.diceItems[C.mySeat].map(function(d){
       return '<button class="pillbtn" onclick="doAction({k:\'roll\',dice:\''+d+'\'})">🎲 用'+diceLabel(d)+"<small>用掉這顆特殊骰子</small></button>";
      }).join("");
@@ -1376,7 +1407,9 @@ function gameHtml(){
  +'<button class="danger" onclick="leaveAll()">離開房間</button></div></div>'
  +result
  +'<div class="layout"><div class="players">'+players+"</div>"
- +'<div class="boardbox"><div class="maphead">'+map.icon+" <b>"+map.name+"</b> "+map.en+" · "+(G.mode==="bowser"?"🔥 庫巴模式":"🎉 派對模式")+" · 第 "+G.round+" 回合</div>"+boardSvg(G)+"</div>"
+ +'<div class="boardbox"><div class="maphead">'+map.icon+" <b>"+map.name+"</b> "+map.en+" · "+(G.mode==="bowser"?"🔥 庫巴模式":"🎉 派對模式")+" · 第 "+G.round+" 回合"
+   +(G.mode==="party"?'<span class="lockpill">👹 🔒 × '+(G.bowserFree?0:6-G.sealed.length)+"</span>":"")
+   +"</div>"+boardSvg(G)+"</div>"
  +'<div class="side">'
  +(G.phase==="mini"?miniHtml(G):'<div class="prompt"><div class="pt">'+esc(prompt)+"</div>"
    +'<p class="sub">'+map.icon+" "+map.name+" · "+pc+" 人"
