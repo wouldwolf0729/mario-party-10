@@ -142,6 +142,13 @@ html[data-theme="light"] .pcard{background:linear-gradient(90deg,rgba(18,35,58,.
 @keyframes dicebounce{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(4deg) translateY(-10px)}}
 .coverchars .ccar{font-size:clamp(56px,11vw,92px)}
 .coverchars .cbowser{font-size:clamp(52px,10vw,84px)}
+
+body{background:linear-gradient(180deg,#171233,#2b1d4d 45%,#3d2440)}
+html[data-theme="light"] body{background:linear-gradient(180deg,#241a4d,#45306e 45%,#6b3a5c)}
+.cover-night{border-color:#4a3a6b;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+.cover-night .covertext{background:linear-gradient(180deg,#241a3d,#171233);color:#f2eaff}
+.boardscroll{max-height:72vh;overflow-y:auto;border-radius:16px;scroll-behavior:smooth}
+.boardbox{transform:none;background:#171233}
 @media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}}
 @media (max-width:860px){
  .grid2,.below{grid-template-columns:1fr}
@@ -1212,98 +1219,64 @@ function roomHtml(){
  +"</div></div>"+rulesHtml();
 }
 function boardSvg(G){
- var map=MAPS[G.map],L=G.len||map.len,cols=8,rows=Math.ceil((L+1)/cols);
- var W=800,Hh=rows*92+44;
+ /* 全新做法：直式蜿蜒道路，由下往上前進（與空前盛會環島盤面不同） */
+ var map=MAPS[G.map],L=G.len||map.len;
+ var W=720,rowH=54,Hh=(L+2)*rowH;
  function xy(i){
-  var row=Math.floor(i/cols),col=i%cols;
-  if(row%2===1)col=cols-1-col;
-  return{x:55+col*98,y:56+row*92};
+  var y=Hh-70-i*rowH;
+  var x=360+Math.sin(i*0.62)*205;
+  return{x:x,y:y};
  }
  var pts=[];for(var i=0;i<=L;i++){var p=xy(i);pts.push(p.x+","+p.y);}
- var pal={park:{a:"#69c24a",b:"#57ad3c",path:"#f7d154",edge:"#d9a93b"},
-  haunted:{a:"#3f5a46",b:"#33493a",path:"#cbb37a",edge:"#a68d55"},
-  waters:{a:"#2e8fb8",b:"#257aa0",path:"#f2e2a0",edge:"#d9c476"},
-  airship:{a:"#a8dcff",b:"#8fd0fa",path:"#fff3c4",edge:"#e3cf8a"},
-  castle:{a:"#6e4a4a",b:"#5c3d3d",path:"#e8b04b",edge:"#c78f35"}}[G.map];
+ var pal={park:{bg:"#1d3a5f",road:"#f2c14e",edge:"#c98a3b",deco:["🎡","🏰","🎈","🌷"]},
+  haunted:{bg:"#17122e",road:"#cbb37a",edge:"#8a744a",deco:["👻","🌲","🪦","🦇"]},
+  waters:{bg:"#063a5c",road:"#f2e2a0",edge:"#c9b476",deco:["🐠","🪸","🫧","🐙"]},
+  airship:{bg:"#274b7a",road:"#fff3c4",edge:"#d9c48a",deco:["☁️","🚀","🌈","☁️"]},
+  castle:{bg:"#2b1014",road:"#e8b04b",edge:"#b07a2e",deco:["🏰","🌋","🔥","💀"]}}[G.map];
  var parts=[];
- parts.push('<defs><pattern id="checker" width="56" height="56" patternUnits="userSpaceOnUse">'
-  +'<rect width="56" height="56" fill="'+pal.a+'"/><rect width="28" height="28" fill="'+pal.b+'"/><rect x="28" y="28" width="28" height="28" fill="'+pal.b+'"/></pattern></defs>');
- parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="16" fill="url(#checker)"/>');
- /* 場景：樹、水管、柵欄、花、建築（依地圖換圖示） */
- var decoIcons={park:["🌳","🟢","🌷","🏰"],haunted:["🌲","🪦","👻","🎃"],waters:["🪸","🐚","🫧","🐠"],airship:["☁️","🚀","☁️","🌈"],castle:["🌋","🔥","🏰","💀"]}[G.map];
- var seed=MAP_ORDER.indexOf(G.map)*7+3;
+ parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="20" fill="'+pal.bg+'"/>');
+ var seed=MAP_ORDER.indexOf(G.map)*11+5;
  function rnd(n){seed=(seed*1103515245+12345)%2147483648;return seed%n;}
- var deco="";
- for(var d=0;d<26;d++){
-  var dx=24+rnd(752),dy=30+rnd(Math.max(60,Hh-60));
-  deco+='<text x="'+dx+'" y="'+dy+'" font-size="'+(20+rnd(16))+'" opacity=".9">'+decoIcons[d%4]+"</text>";
+ for(var d=0;d<Math.floor(L*1.4);d++){
+  var dx=30+rnd(660),dy=40+rnd(Hh-80);
+  parts.push('<text x="'+dx+'" y="'+dy+'" font-size="'+(22+rnd(20))+'" opacity=".85">'+pal.deco[d%4]+"</text>");
  }
- /* 彩色建築方塊（像圖上方紅藍黃方塊） */
- deco+='<g><rect x="600" y="6" width="86" height="44" rx="6" fill="#e2603f" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="600" y="6" width="86" height="14" rx="6" fill="#f08a68"/>'
-  +'<rect x="690" y="6" width="86" height="44" rx="6" fill="#3f8fe2" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="690" y="6" width="86" height="14" rx="6" fill="#7ab5ee"/>'
-  +'<rect x="512" y="12" width="82" height="38" rx="6" fill="#f2c14e" stroke="rgba(0,0,0,.3)" stroke-width="3"/><rect x="512" y="12" width="82" height="12" rx="6" fill="#ffe08a"/></g>';
- parts.push(deco);
- /* 河流＋橋（像截圖左邊） */
- parts.push('<path d="M120,-10 Q90,'+(Hh*0.35)+' 130,'+(Hh*0.62)+' Q160,'+(Hh*0.85)+' 120,'+(Hh+10)+'" fill="none" stroke="#7fd4f2" stroke-width="46" opacity=".85"/>'
-  +'<path d="M120,-10 Q90,'+(Hh*0.35)+' 130,'+(Hh*0.62)+' Q160,'+(Hh*0.85)+' 120,'+(Hh+10)+'" fill="none" stroke="#bdefff" stroke-width="30" opacity=".8"/>'
-  +'<g><rect x="52" y="'+(Hh*0.58)+'" width="150" height="26" rx="12" fill="#2b6fe2" stroke="rgba(0,0,0,.3)" stroke-width="3"/>'
-  +'<rect x="52" y="'+(Hh*0.58)+'" width="150" height="10" rx="5" fill="#6db9f2"/></g>');
- /* 城堡塔＋水管 */
- parts.push('<g><rect x="330" y="2" width="54" height="58" rx="8" fill="#b8b0a4" stroke="rgba(0,0,0,.35)" stroke-width="3"/>'
-  +'<polygon points="324,6 357,-24 390,6" fill="#8a7f72"/><rect x="346" y="34" width="22" height="26" rx="10" fill="#7a2d1e"/></g>'
-  +'<g fill="#2e9e5b" stroke="rgba(0,0,0,.3)" stroke-width="3"><rect x="716" y="'+(Hh-64)+'" width="34" height="52" rx="5"/><rect x="710" y="'+(Hh-72)+'" width="46" height="16" rx="5"/>'
-  +'<rect x="24" y="'+(Hh-58)+'" width="30" height="46" rx="5"/><rect x="18" y="'+(Hh-66)+'" width="42" height="15" rx="5"/></g>');
-
- /* 黃色彎路：邊緣陰影＋路面 */
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="52" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,6)"/>');
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.edge+'" stroke-width="50" stroke-linejoin="round" stroke-linecap="round"/>');
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.path+'" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/>');
- var spaceFill={blue:"#2563eb",red:"#e23b3b",lucky:"#22b573",event:"#2563eb",dice:"#f2b705",mini:"#e2603f",star:"#f7d154",ztar:"#4a4a5a",bowserjr:"#3d7a1e",heart:"#ff7eb6",gate:"#ff7847",goal:"#ffe45c",start:"#ffffff",plusdice:"#e2603f",minusdice:"#39c2d7"};
- var spaceMark={mini:"VS",event:"!",dice:"🎲",star:"★",ztar:"★",lucky:"🍀",bowserjr:"🐢",heart:"♥",gate:"⚔",goal:"🌟",start:"🏁",plusdice:"+🎲",minusdice:"-🎲",blue:"",red:""};
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="58" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,7)"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.edge+'" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+pal.road+'" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-dasharray="2 18" stroke-linecap="round"/>');
+ var spaceFill={blue:"#2563eb",red:"#e23b3b",lucky:"#22b573",event:"#8b5cf6",dice:"#f2b705",mini:"#e2603f",star:"#ffe45c",ztar:"#4a4a5a",bowserjr:"#3d7a1e",heart:"#ff7eb6",gate:"#ff7847",goal:"#fff3a0",start:"#ffffff",plusdice:"#e2603f",minusdice:"#39c2d7"};
  for(var j=0;j<=L;j++){
-  var q=xy(j),t=G.spaces[j];
-  var isGate=t==="gate",isGoal=t==="goal",rx=isGate||isGoal?34:30,ry=isGate||isGoal?22:19;
-  parts.push('<g><ellipse cx="'+q.x+'" cy="'+(q.y+4)+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(0,0,0,.28)"/>'
-   +'<ellipse cx="'+q.x+'" cy="'+q.y+'" rx="'+rx+'" ry="'+ry+'" fill="'+(spaceFill[t]||"#1f9d55")+'" stroke="rgba(255,255,255,.9)" stroke-width="3"/>'
-   +'<ellipse cx="'+(q.x-rx*0.3)+'" cy="'+(q.y-ry*0.4)+'" rx="'+(rx*0.45)+'" ry="'+(ry*0.35)+'" fill="rgba(255,255,255,.35)"/>'
-   +(spaceMark[t]?'<text x="'+q.x+'" y="'+(q.y+6)+'" text-anchor="middle" font-size="'+(t==="mini"?17:19)+'" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width=".6">'+spaceMark[t]+"</text>":"")
-   +"</g>");
+  var q=xy(j),t=G.spaces[j],info=SPACE_INFO[t];
+  var big=t==="gate"||t==="goal",r=big?30:23;
+  parts.push('<g><ellipse cx="'+q.x+'" cy="'+(q.y+5)+'" rx="'+r+'" ry="'+(r*0.8)+'" fill="rgba(0,0,0,.4)"/>'
+   +'<ellipse cx="'+q.x+'" cy="'+q.y+'" rx="'+r+'" ry="'+(r*0.8)+'" fill="'+(spaceFill[t]||"#1f9d55")+'" stroke="#fff" stroke-width="3"/>'
+   +'<text x="'+q.x+'" y="'+(q.y+6)+'" text-anchor="middle" font-size="'+(big?25:17)+'">'+info.icon+"</text>"
+   +'<rect x="'+(q.x+26)+'" y="'+(q.y-9)+'" width="34" height="17" rx="8" fill="rgba(255,255,255,.92)"/>'
+   +'<text x="'+(q.x+43)+'" y="'+(q.y+4)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#12233a">'+j+"</text></g>");
  }
- /* 粉紅方向箭頭（轉彎處）＋白色柵欄 */
- for(var r2=1;r2<rows;r2++){
-  var turnIdx=Math.min(L,r2*cols-1),tp=xy(turnIdx);
-  var dir=(r2%2===1)?1:-1;
-  parts.push('<text x="'+tp.x+'" y="'+(tp.y+34)+'" text-anchor="middle" font-size="30" font-weight="900" fill="#ff4fa3" stroke="#fff" stroke-width="1">'+(dir>0?"➤":"◀")+"</text>");
- }
- for(var f=0;f<14;f++){
-  var fx=40+((f*173)%720),fy=90+((f*211)%Math.max(80,Hh-140));
-  parts.push('<text x="'+fx+'" y="'+fy+'" font-size="17" opacity=".95">🤍🤍🤍</text>');
- }
- /* 前方 1～6 格白色數字泡泡（像圖裡的路線預覽） */
  for(var n=1;n<=6;n++){
-  var idx=G.pos+n;
-  if(idx>L)break;
+  var idx=G.pos+n;if(idx>L)break;
   var b=xy(idx);
-  parts.push('<g><circle cx="'+(b.x+30)+'" cy="'+(b.y-30)+'" r="15" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'
-   +'<polygon points="'+(b.x+20)+","+(b.y-20)+" "+(b.x+28)+","+(b.y-12)+" "+(b.x+34)+","+(b.y-20)+'" fill="#ffffff"/>'
-   +'<text x="'+(b.x+30)+'" y="'+(b.y-24)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#12233a">'+n+"</text></g>");
+  parts.push('<g><circle cx="'+(b.x-38)+'" cy="'+(b.y-24)+'" r="15" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'
+   +'<text x="'+(b.x-38)+'" y="'+(b.y-18)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#12233a">'+n+"</text></g>");
  }
  if(G.mode==="bowser"&&G.bowserPos>=0){
   var bp=xy(Math.min(L,G.bowserPos));
-  parts.push('<g><ellipse cx="'+(bp.x-28)+'" cy="'+(bp.y-10)+'" rx="26" ry="8" fill="rgba(0,0,0,.4)"/>'
-   +'<circle cx="'+(bp.x-28)+'" cy="'+(bp.y-30)+'" r="24" fill="rgba(255,255,255,.95)" stroke="#3d7a1e" stroke-width="4"/>'
-   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-20)+'" text-anchor="middle" font-size="25">🔥</text>'
-   +'<rect x="'+(bp.x-52)+'" y="'+(bp.y-68)+'" width="48" height="17" rx="8" fill="rgba(255,255,255,.94)"/>'
-   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-55)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4d0e">庫巴</text></g>');
+  parts.push('<g><ellipse cx="'+(bp.x-44)+'" cy="'+(bp.y+16)+'" rx="26" ry="8" fill="rgba(0,0,0,.45)"/>'
+   +'<circle cx="'+(bp.x-44)+'" cy="'+(bp.y-8)+'" r="26" fill="#fff" stroke="#3d7a1e" stroke-width="5"/>'
+   +'<text x="'+(bp.x-44)+'" y="'+(bp.y+2)+'" text-anchor="middle" font-size="27">🔥</text>'
+   +'<rect x="'+(bp.x-68)+'" y="'+(bp.y-52)+'" width="48" height="18" rx="9" fill="rgba(255,255,255,.95)"/>'
+   +'<text x="'+(bp.x-44)+'" y="'+(bp.y-38)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#1d4d0e">庫巴</text></g>');
  }
  var vp=xy(G.pos);
- parts.push('<g><ellipse cx="'+(vp.x+28)+'" cy="'+(vp.y-8)+'" rx="29" ry="9" fill="rgba(0,0,0,.4)"/>'
-  +'<circle cx="'+(vp.x+28)+'" cy="'+(vp.y-30)+'" r="26" fill="rgba(255,255,255,.97)" stroke="#ffc94d" stroke-width="5"/>'
-  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-20)+'" text-anchor="middle" font-size="27">'+map.vicon+"</text>"
-  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-46)+'" text-anchor="middle" font-size="17">'+H.seats.map(function(s2,i2){return charOf(i2).icon;}).join("")+"</text>"
-  +'<rect x="'+(vp.x-10)+'" y="'+(vp.y-74)+'" width="76" height="17" rx="8" fill="rgba(255,255,255,.94)"/>'
-  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-61)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
- return '<svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="'+esc(map.name)+'地圖">'+parts.join("")+"</svg>"
+ parts.push('<g><ellipse cx="'+(vp.x+44)+'" cy="'+(vp.y+16)+'" rx="29" ry="9" fill="rgba(0,0,0,.45)"/>'
+  +'<circle cx="'+(vp.x+44)+'" cy="'+(vp.y-8)+'" r="28" fill="#fff" stroke="#ffc94d" stroke-width="5"/>'
+  +'<text x="'+(vp.x+44)+'" y="'+(vp.y+3)+'" text-anchor="middle" font-size="29">'+map.vicon+"</text>"
+  +'<text x="'+(vp.x+44)+'" y="'+(vp.y-30)+'" text-anchor="middle" font-size="16">'+H.seats.map(function(s2,i2){return charOf(i2).icon;}).join("")+"</text>"
+  +'<rect x="'+(vp.x+6)+'" y="'+(vp.y-58)+'" width="76" height="18" rx="9" fill="rgba(255,255,255,.95)"/>'
+  +'<text x="'+(vp.x+44)+'" y="'+(vp.y-44)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
+ return '<div class="boardscroll" id="boardScroll"><svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="'+esc(map.name)+'直式道路地圖">'+parts.join("")+"</svg></div>"
  +'<div class="legend">'+Object.keys(SPACE_INFO).filter(function(k){
     return G.spaces.indexOf(k)>=0;
    }).map(function(k){return "<span>"+SPACE_INFO[k].icon+" "+SPACE_INFO[k].label+"</span>";}).join("")+"</div>";
