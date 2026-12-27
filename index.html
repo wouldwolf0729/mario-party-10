@@ -108,6 +108,24 @@ html[data-theme="light"] .result{background:linear-gradient(135deg,#ffe9a8,#fff6
 @keyframes timingmove{from{left:0}to{left:calc(100% - 8px)}}
 .hpbar{height:16px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .hpbar div{height:100%;background:#ff5c5c;transition:width .4s}
+
+.cover{position:relative;border:3px solid #fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.7);background:#9fdcff;color:#12233a}
+.coverscene{display:block;width:100%;height:auto;min-height:210px}
+.covertitle{position:absolute;top:6%;left:0;right:0;text-align:center;font-weight:900;letter-spacing:.02em;transform:rotate(-3deg);pointer-events:none}
+.covertitle span{display:inline-block;text-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.35);-webkit-text-stroke:2px #fff}
+.ct1{font-size:clamp(34px,7vw,64px);color:#e23b3b}
+.ct2{font-size:clamp(34px,7vw,64px);color:#2b6fe2;margin-left:.12em}
+.ct3{font-size:clamp(44px,9vw,84px);color:#f2b705;margin-left:.08em;transform:rotate(6deg)}
+.coversub{position:absolute;top:34%;left:50%;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.92);border:2px solid #ffc94d;border-radius:999px;padding:5px 16px;font-weight:800;font-size:clamp(12px,2.4vw,17px);white-space:nowrap;box-shadow:0 5px 12px rgba(0,0,0,.3)}
+.coverchars{position:absolute;left:4%;right:4%;bottom:19%;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.ccar{font-size:clamp(44px,9vw,76px);filter:drop-shadow(0 8px 6px rgba(0,0,0,.4));position:relative}
+.criders{position:absolute;left:55%;top:-.55em;font-size:.34em;white-space:nowrap;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.cbowser{font-size:clamp(40px,8vw,68px);filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))}
+.covertext{position:relative;margin:0;padding:12px 18px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,248,220,.97));font-size:15px}
+.boardbox{box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);transform:perspective(1200px) rotateX(2deg);transform-origin:top center}
+.mapcard{box-shadow:0 5px 0 rgba(0,0,0,.28),0 9px 16px rgba(0,0,0,.22);transition:transform .12s}
+.mapcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.pcard{box-shadow:0 5px 12px rgba(0,0,0,.25)}
 @media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}}
 @media (max-width:860px){
  .grid2,.below{grid-template-columns:1fr}
@@ -1075,14 +1093,47 @@ function rulesHtml(){
  +"<li><b>網頁版假設</b>：小遊戲玩法簡化為同時操作的計時停表、選門、猜數字；地圖格子數和事件為網頁版配置，角色用圖示表示。機器人不看隱藏答案，難度只影響操作分數。</li>"
  +"</ul></details>"+miniLibraryHtml();
 }
+function coverHtml(map){
+ return '<div class="cover">'
+ +'<svg class="coverscene" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+ +'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9f5"/><stop offset=".65" stop-color="#9fdcff"/><stop offset="1" stop-color="#e8fbff"/></linearGradient>'
+ +'<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed957"/><stop offset="1" stop-color="#2e9e5b"/></linearGradient></defs>'
+ +'<rect width="900" height="360" fill="url(#sky)"/>'
+ +'<circle cx="790" cy="58" r="34" fill="#ffe45c"/><circle cx="790" cy="58" r="46" fill="#ffe45c" opacity=".3"/>'
+ +'<g fill="#ffffff" opacity=".95"><ellipse cx="130" cy="62" rx="62" ry="24"/><ellipse cx="180" cy="48" rx="44" ry="20"/><ellipse cx="560" cy="44" rx="54" ry="20"/><ellipse cx="605" cy="34" rx="36" ry="16"/></g>'
+ +'<g><rect x="58" y="150" width="120" height="110" rx="8" fill="#f6e3c5" stroke="#c9a06a" stroke-width="4"/>'
+ +'<rect x="42" y="118" width="34" height="142" rx="8" fill="#f6e3c5" stroke="#c9a06a" stroke-width="4"/>'
+ +'<rect x="160" y="118" width="34" height="142" rx="8" fill="#f6e3c5" stroke="#c9a06a" stroke-width="4"/>'
+ +'<polygon points="36,122 59,78 82,122" fill="#e23b3b"/><polygon points="154,122 177,78 200,122" fill="#e23b3b"/>'
+ +'<polygon points="92,152 118,104 144,152" fill="#e23b3b"/><rect x="116" y="70" width="4" height="38" fill="#8a5a2b"/>'
+ +'<polygon points="120,70 148,78 120,88" fill="#ffd94d"/>'
+ +'<rect x="104" y="206" width="30" height="54" rx="14" fill="#7a4a21"/><rect x="52" y="150" width="14" height="24" rx="7" fill="#4a7fd6"/><rect x="170" y="150" width="14" height="24" rx="7" fill="#4a7fd6"/></g>'
+ +'<g stroke="#ff7eb6" stroke-width="6" fill="none"><circle cx="742" cy="150" r="82"/>'
+ +'<line x1="742" y1="150" x2="742" y2="68"/><line x1="742" y1="150" x2="742" y2="232"/><line x1="742" y1="150" x2="660" y2="150"/><line x1="742" y1="150" x2="824" y2="150"/>'
+ +'<line x1="742" y1="150" x2="684" y2="92"/><line x1="742" y1="150" x2="800" y2="208"/><line x1="742" y1="150" x2="800" y2="92"/><line x1="742" y1="150" x2="684" y2="208"/></g>'
+ +'<g font-size="26"><text x="728" y="76">🎡</text><text x="810" y="158">⭐</text><text x="646" y="158">🍄</text><text x="728" y="242">🎈</text></g>'
+ +'<polygon points="712,300 742,150 772,300" fill="none" stroke="#c94f8a" stroke-width="8"/>'
+ +'<path d="M0,268 Q220,218 450,258 T900,248 L900,360 L0,360 Z" fill="url(#hill)"/>'
+ +'<path d="M-20,352 Q300,292 520,322 T920,306 L920,360 L-20,360 Z" fill="#f2c14e"/>'
+ +'<path d="M-20,352 Q300,292 520,322 T920,306" fill="none" stroke="#fff3c4" stroke-width="7" stroke-dasharray="26 20"/>'
+ +'<g transform="translate(300,96)"><polygon points="0,26 34,8 68,26 34,44" fill="#ffe45c" stroke="#c98a00" stroke-width="3"/>'
+ +'<polygon points="0,26 34,44 34,86 0,68" fill="#f2b705" stroke="#c98a00" stroke-width="3"/>'
+ +'<polygon points="68,26 34,44 34,86 68,68" fill="#d99a06" stroke="#c98a00" stroke-width="3"/>'
+ +'<text x="34" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="#7a4a00">?</text></g>'
+ +'<g font-size="30"><text x="420" y="92">⭐</text><text x="478" y="128">⭐</text><text x="238" y="150">⭐</text></g>'
+ +"</svg>"
+ +'<div class="covertitle"><span class="ct1">瑪利歐</span><span class="ct2">派對</span><span class="ct3">10</span></div>'
+ +'<div class="coversub">🎉 派對模式 2～4 人　·　🔥 庫巴模式 2～5 人　·　🎮 全迷你遊戲 75 個</div>'
+ +'<div class="coverchars"><span class="ccar">'+map.vicon+'<span class="criders">🍄 🌿 👑 🦖</span></span><span class="cbowser">🔥🐢</span></div>'
+ +'<p class="covertext">派對模式大家搭同一台'+map.vehicle+'收集小星星，有 4人對決、2對2、1對3、Boss對戰；庫巴模式 1 人當庫巴追趕瑪利歐隊。朋友免帳號，輸入房間碼就能加入，房主頁面要保持開啟。</p>'
+ +"</div>";
+}
+
 function homeHtml(){
  normalizeSettings(C.home);
  var map=MAPS[C.home.map];
  return '<div class="topbar"><div class="lastact"><b>瑪利歐派對10</b><span>派對模式 2～4 人 · 庫巴模式 2～5 人</span></div><div class="smallbtns">'+themeBtn()+"</div></div>"
- +'<div class="hero"><h1>🎲 瑪利歐派對10</h1>'
- +"<p>派對模式：大家搭同一台"+map.vehicle+"，輪流當隊長擲骰子收集小星星，還有 4人對決、2對2、1對3 和 Boss 對戰。</p>"
- +"<p>庫巴模式：1 人當庫巴擲 4 顆骰子追趕瑪利歐隊，追上就玩庫巴小遊戲扣愛心；瑪利歐隊只要一人抵達超級星星就獲勝。</p>"
- +"<p>朋友免帳號，輸入房間碼就能加入；房主的頁面在遊戲中要保持開啟。</p></div>"
+ +coverHtml(map)
  +(C.error?'<div class="err">'+esc(C.error)+"</div>":"")
  +'<div class="grid2"><div class="card"><h2>建立房間／快速單人</h2>'
  +'<div class="lbl">你的名字</div><input id="nameInput" maxlength="12" placeholder="例如：阿明" value="'+esc(C.nameDraft)+'" oninput="C.nameDraft=this.value">'
@@ -1146,39 +1197,58 @@ function roomHtml(){
 }
 function boardSvg(G){
  var map=MAPS[G.map],L=G.len||map.len,cols=8,rows=Math.ceil((L+1)/cols);
- var W=800,Hh=rows*92+30;
+ var W=800,Hh=rows*92+44;
  function xy(i){
   var row=Math.floor(i/cols),col=i%cols;
   if(row%2===1)col=cols-1-col;
-  return{x:55+col*98,y:48+row*92};
+  return{x:55+col*98,y:56+row*92};
  }
  var pts=[];for(var i=0;i<=L;i++){var p=xy(i);pts.push(p.x+","+p.y);}
+ var sky={park:["#8fdcff","#d8f7c8"],haunted:["#241a44","#3b2d5c"],waters:["#0b4f7c","#146b9e"],airship:["#6db9f2","#cfeaff"],castle:["#3a1518","#6e2424"]}[G.map];
  var parts=[];
- parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="16" fill="'+map.c1+'" opacity="0.28"/>');
- parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+map.c2+'" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>');
+ parts.push('<defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient></defs>');
+ parts.push('<rect x="0" y="0" width="'+W+'" height="'+Hh+'" rx="16" fill="url(#bsky)"/>');
+ var deco="";
+ if(G.map==="park")deco='<text x="24" y="44" font-size="40">🎡</text><text x="720" y="48" font-size="36">🏰</text><text x="380" y="40" font-size="30">🎈</text><text x="60" y="'+(Hh-14)+'" font-size="30">🌷🌻🌷</text><text x="650" y="'+(Hh-14)+'" font-size="30">🎠</text>';
+ else if(G.map==="haunted")deco='<circle cx="740" cy="42" r="26" fill="#f5f0d8"/><text x="20" y="48" font-size="38">👻</text><text x="360" y="42" font-size="30">🦇</text><text x="40" y="'+(Hh-14)+'" font-size="30">🪦🌲🪦</text><text x="660" y="'+(Hh-14)+'" font-size="30">🌲🎃</text>';
+ else if(G.map==="waters")deco='<text x="24" y="46" font-size="36">🐠</text><text x="720" y="48" font-size="38">🐙</text><text x="380" y="42" font-size="28">🫧🫧</text><text x="40" y="'+(Hh-14)+'" font-size="30">🪸🐚🪸</text><text x="660" y="'+(Hh-14)+'" font-size="30">🦀</text>';
+ else if(G.map==="airship")deco='<text x="20" y="48" font-size="38">🚀</text><text x="700" y="50" font-size="36">☁️☁️</text><text x="360" y="44" font-size="30">🌈</text><text x="40" y="'+(Hh-14)+'" font-size="30">☁️☁️</text><text x="670" y="'+(Hh-14)+'" font-size="30">🛩️</text>';
+ else deco='<text x="20" y="50" font-size="40">🏰</text><text x="720" y="50" font-size="36">🌋</text><text x="370" y="44" font-size="30">🔥</text><text x="40" y="'+(Hh-14)+'" font-size="30">🌋🔥🌋</text><text x="660" y="'+(Hh-14)+'" font-size="30">💀</text>';
+ parts.push(deco);
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,7)"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+map.c2+'" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
+ parts.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>');
  for(var j=0;j<=L;j++){
   var q=xy(j),t=G.spaces[j],info=SPACE_INFO[t];
-  var isGate=t==="gate",isGoal=t==="goal";
-  parts.push('<g><circle cx="'+q.x+'" cy="'+q.y+'" r="'+(isGate||isGoal?30:24)+'" fill="'+info.color+'" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>'
-   +'<text x="'+q.x+'" y="'+(q.y+7)+'" text-anchor="middle" font-size="'+(isGate||isGoal?26:20)+'">'+info.icon+"</text>"
-   +'<rect x="'+(q.x-17)+'" y="'+(q.y+25)+'" width="34" height="16" rx="8" fill="rgba(255,255,255,.88)"/>'
-   +'<text x="'+q.x+'" y="'+(q.y+37)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#12233a">'+j+"</text></g>");
+  var isGate=t==="gate",isGoal=t==="goal",r=isGate||isGoal?31:25;
+  parts.push('<g><ellipse cx="'+q.x+'" cy="'+(q.y+8)+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="rgba(0,0,0,.4)"/>'
+   +'<ellipse cx="'+q.x+'" cy="'+(q.y+5)+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="'+info.color+'" stroke="rgba(0,0,0,.5)" stroke-width="2"/>'
+   +'<ellipse cx="'+q.x+'" cy="'+q.y+'" rx="'+r+'" ry="'+(r*0.82)+'" fill="'+info.color+'" stroke="rgba(255,255,255,.85)" stroke-width="2.5"/>'
+   +'<ellipse cx="'+(q.x-r*0.35)+'" cy="'+(q.y-r*0.38)+'" rx="'+(r*0.42)+'" ry="'+(r*0.2)+'" fill="rgba(255,255,255,.55)"/>'
+   +'<text x="'+q.x+'" y="'+(q.y+7)+'" text-anchor="middle" font-size="'+(isGate||isGoal?27:20)+'">'+info.icon+"</text>"
+   +'<rect x="'+(q.x-17)+'" y="'+(q.y+24)+'" width="34" height="16" rx="8" fill="rgba(255,255,255,.92)" stroke="rgba(0,0,0,.25)"/>'
+   +'<text x="'+q.x+'" y="'+(q.y+36)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#12233a">'+j+"</text></g>");
  }
  if(G.mode==="bowser"&&G.bowserPos>=0){
   var bp=xy(Math.min(L,G.bowserPos));
-  parts.push('<g><circle cx="'+(bp.x-26)+'" cy="'+(bp.y-26)+'" r="21" fill="rgba(255,255,255,.92)" stroke="#3d7a1e" stroke-width="3"/>'
-   +'<text x="'+(bp.x-26)+'" y="'+(bp.y-18)+'" text-anchor="middle" font-size="22">🔥</text>'
-   +'<text x="'+(bp.x-26)+'" y="'+(bp.y-50)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--ink)">庫巴</text></g>');
+  parts.push('<g><ellipse cx="'+(bp.x-28)+'" cy="'+(bp.y-12)+'" rx="24" ry="8" fill="rgba(0,0,0,.4)"/>'
+   +'<circle cx="'+(bp.x-28)+'" cy="'+(bp.y-30)+'" r="23" fill="rgba(255,255,255,.95)" stroke="#3d7a1e" stroke-width="4"/>'
+   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-21)+'" text-anchor="middle" font-size="24">🔥</text>'
+   +'<rect x="'+(bp.x-52)+'" y="'+(bp.y-66)+'" width="48" height="17" rx="8" fill="rgba(255,255,255,.92)"/>'
+   +'<text x="'+(bp.x-28)+'" y="'+(bp.y-53)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4d0e">庫巴</text></g>');
  }
  var vp=xy(G.pos);
- parts.push('<g><circle cx="'+(vp.x+26)+'" cy="'+(vp.y-26)+'" r="23" fill="rgba(255,255,255,.95)" stroke="#ffc94d" stroke-width="4"/>'
-  +'<text x="'+(vp.x+26)+'" y="'+(vp.y-17)+'" text-anchor="middle" font-size="24">'+map.vicon+"</text>"
-  +'<text x="'+(vp.x+26)+'" y="'+(vp.y-54)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--ink)">'+esc(map.vehicle)+"</text></g>");
+ parts.push('<g><ellipse cx="'+(vp.x+28)+'" cy="'+(vp.y-10)+'" rx="27" ry="9" fill="rgba(0,0,0,.4)"/>'
+  +'<circle cx="'+(vp.x+28)+'" cy="'+(vp.y-30)+'" r="25" fill="rgba(255,255,255,.97)" stroke="#ffc94d" stroke-width="5"/>'
+  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-20)+'" text-anchor="middle" font-size="26">'+map.vicon+"</text>"
+  +'<rect x="'+(vp.x-8)+'" y="'+(vp.y-72)+'" width="72" height="17" rx="8" fill="rgba(255,255,255,.92)"/>'
+  +'<text x="'+(vp.x+28)+'" y="'+(vp.y-59)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a4a00">'+esc(map.vehicle)+"</text></g>");
  return '<svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="'+esc(map.name)+'地圖">'+parts.join("")+"</svg>"
  +'<div class="legend">'+Object.keys(SPACE_INFO).filter(function(k){
     return G.spaces.indexOf(k)>=0;
    }).map(function(k){return "<span>"+SPACE_INFO[k].icon+" "+SPACE_INFO[k].label+"</span>";}).join("")+"</div>";
 }
+
 function chatHtml(){
  var list=C.chat.length?C.chat.map(function(m){
   var mine=m.seat===C.mySeat;
