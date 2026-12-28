@@ -149,7 +149,9 @@ html[data-theme="light"] body{background:linear-gradient(180deg,#241a4d,#45306e 
 .cover-night .covertext{background:linear-gradient(180deg,#241a3d,#171233);color:#f2eaff}
 .boardscroll{max-height:72vh;overflow-y:auto;border-radius:16px;scroll-behavior:smooth}
 .boardbox{transform:none;background:#171233}
-@media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}}
+.grid2{align-items:start}
+.grid2>.card:last-child{position:sticky;top:12px}
+@media (max-width:860px){.mapgrid{grid-template-columns:1fr}.chargrid button{flex-basis:45%}.grid2>.card:last-child{position:static}}
 @media (max-width:860px){
  .grid2,.below{grid-template-columns:1fr}
  .layout{grid-template-columns:1fr;gap:8px}
@@ -474,7 +476,7 @@ function bowserConfirm(seat){
  var G=H.G,map=MAPS[G.map];
  var sum=G.bowserRoll.reduce(function(a,b){return a+b;},0);
  G.bowserPos+=sum;
- logG(G,"庫巴前進 "+sum+" 格，追到第 "+Math.max(0,G.bowserPos)+" 格（瑪利歐隊在第 "+G.pos+" 格）。");
+ logG(G,"庫巴前進 "+sum+" 格，追到"+(G.bowserPos<0?"起點後方 "+(-G.bowserPos)+" 格":"第 "+G.bowserPos+" 格")+"（瑪利歐隊在第 "+G.pos+" 格，相差 "+Math.max(0,G.pos-G.bowserPos)+" 格）。");
  if(G.bowserPos>=G.pos){
   G.bowserPos=G.pos;
   logG(G,"庫巴追上瑪利歐隊了！庫巴小遊戲開始，被打中的人會失去愛心！");
@@ -600,8 +602,9 @@ function resolveMini(){
   }
  }
  G.result={title:"🎮 "+m.label+"「"+m.name+"」",lines:lines};
+ G.resultAt=Date.now();
  G.phase="result";
- logG(G,lines[0]);
+ lines.forEach(function(line){logG(G,line);});
 }
 function continueAfterResult(seat){
  var G=H.G;
@@ -688,6 +691,8 @@ function botStep(){
    handleAction(pending[0],{k:"mini",score:botMiniScore(diff)});
   }
  }else if(G.phase==="result"&&isBotSeat(H.hostSeat)){
+  /* 結果至少停留 8 秒再自動繼續，避免玩家還在看／正要按就被推進 */
+  if(Date.now()-(G.resultAt||0)<8000){scheduleBot();return;}
   continueAfterResult(H.hostSeat);broadcastAll();scheduleBot();
  }
 }
@@ -811,7 +816,7 @@ function createRoom(){
  var name=(C.nameDraft||"").trim()||"玩家1";
  C.name=name;
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- cleanupPeer();C.busy="create";C.error="";C.chat=[];render();
+ clearRestore();cleanupPeer();C.busy="create";C.error="";C.chat=[];render();
  var code=makeCode();
  var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});C.peer=peer;
  peer.on("open",function(){
@@ -840,7 +845,7 @@ function joinRoom(isReconnect,isRetry){
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
  cleanupPeer();C.busy="join";C.error="";C.name=name;C.code=code;C.joinCode=code;C.leaving=false;
  if(!isReconnect)C.joinTryNo=joinTries+1;
- if(!isReconnect){C.chat=[];C.freeNote="";}
+ if(!isReconnect){clearRestore();C.chat=[];C.freeNote="";}
  render();
  var peer=new Peer(undefined,{pingInterval:3000});C.peer=peer;
  var joinSettled=false;
@@ -889,7 +894,7 @@ function joinRoom(isReconnect,isRetry){
 }
 function cancelJoin(){
  if(C.busy!=="join")return;
- joinGen++;clearTimeout(joinRetryTimer);C.busy="";cleanupPeer();
+ joinGen++;clearTimeout(joinRetryTimer);clearRestore();C.busy="";cleanupPeer();
  C.error="已取消加入。";render();}
 function uiKick(i){
  if(!C.isHost||!H||C.solo)return;
@@ -939,7 +944,7 @@ function scheduleRecon(){
 }
 function quickSolo(){
  C.name=((C.nameDraft||"").trim()||"玩家1");
- cleanupPeer();C.isHost=true;C.solo=true;C.code="";C.mySeat=0;C.error="";C.chat=[];C.freeNote="";C.leaving=false;
+ clearRestore();cleanupPeer();C.isHost=true;C.solo=true;C.code="";C.mySeat=0;C.error="";C.chat=[];C.freeNote="";C.leaving=false;
  H=newHost("",normalizeSettings(JSON.parse(JSON.stringify(C.home))),true);
  H.settings.botFill=true;
  H.seats=[seatObj(C.name,false)];H.seats[0].char=C.home.char;
@@ -957,7 +962,7 @@ function abortGame(){
  broadcastAll();render();
 }
 function leaveAll(){
- C.leaving=true;stopCountdown();clearTimeout(botTimer);clearTimeout(reconTimer);
+ C.leaving=true;joinGen++;clearTimeout(joinRetryTimer);clearRestore();stopCountdown();clearTimeout(botTimer);clearTimeout(reconTimer);
  cleanupPeer();H=null;C.isHost=false;C.solo=false;C.mySeat=-1;C.screen="home";C.room=null;C.chat=[];C.freeNote="";C.error="";C.busy="";C.sel=-1;
  render();
 }
@@ -1146,9 +1151,9 @@ function coverHtml(map){
  +'<g font-size="30"><text x="420" y="92">⭐</text><text x="478" y="128">⭐</text><text x="238" y="150">⭐</text></g>'
  +"</svg>"
  +'<div class="covertitle"><span class="ct1">瑪利歐</span><span class="ct2">派對</span><span class="ct3">10</span></div>'
- +'<div class="coversub">🎉 派對模式 2～4 人　·　🔥 庫巴模式 2～5 人　·　🎮 全迷你遊戲 75 個</div>'
+ +'<div class="coversub">🌙 派對模式 2～4 人　·　🔥 庫巴模式 2～5 人　·　🎮 全迷你遊戲 75 個</div>'
  +'<div class="coverchars"><span class="ccar">'+map.vicon+'<span class="criders">🍄 🌿 👑 🦖</span></span><span class="cbowser">🔥🐢</span></div>'
- +'<p class="covertext">派對模式大家搭同一台'+map.vehicle+'收集小星星，有 4人對決、2對2、1對3、Boss對戰；庫巴模式 1 人當庫巴追趕瑪利歐隊。朋友免帳號，輸入房間碼就能加入，房主頁面要保持開啟。</p>'
+ +'<p class="covertext">夜晚的庫巴城堡前出發：派對模式大家搭同一台'+map.vehicle+'沿直式道路收集小星星，有 4人對決、2對2、1對3、Boss對戰；庫巴模式 1 人當庫巴在後面追。朋友免帳號，輸入房間碼就能加入，房主頁面要保持開啟。</p>'
  +"</div>";
 }
 
@@ -1261,13 +1266,14 @@ function boardSvg(G){
   parts.push('<g><circle cx="'+(b.x-38)+'" cy="'+(b.y-24)+'" r="15" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'
    +'<text x="'+(b.x-38)+'" y="'+(b.y-18)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#12233a">'+n+"</text></g>");
  }
- if(G.mode==="bowser"&&G.bowserPos>=0){
-  var bp=xy(Math.min(L,G.bowserPos));
+ if(G.mode==="bowser"){
+  var bp=xy(Math.max(0,Math.min(L,G.bowserPos)));
+  var blabel=G.bowserPos<0?"庫巴・後方"+(-G.bowserPos)+"格":"庫巴";
   parts.push('<g><ellipse cx="'+(bp.x-44)+'" cy="'+(bp.y+16)+'" rx="26" ry="8" fill="rgba(0,0,0,.45)"/>'
    +'<circle cx="'+(bp.x-44)+'" cy="'+(bp.y-8)+'" r="26" fill="#fff" stroke="#3d7a1e" stroke-width="5"/>'
    +'<text x="'+(bp.x-44)+'" y="'+(bp.y+2)+'" text-anchor="middle" font-size="27">🔥</text>'
-   +'<rect x="'+(bp.x-68)+'" y="'+(bp.y-52)+'" width="48" height="18" rx="9" fill="rgba(255,255,255,.95)"/>'
-   +'<text x="'+(bp.x-44)+'" y="'+(bp.y-38)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#1d4d0e">庫巴</text></g>');
+   +'<rect x="'+(bp.x-92)+'" y="'+(bp.y-52)+'" width="96" height="18" rx="9" fill="rgba(255,255,255,.95)"/>'
+   +'<text x="'+(bp.x-44)+'" y="'+(bp.y-38)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#1d4d0e">'+blabel+'</text></g>');
  }
  var vp=xy(G.pos);
  parts.push('<g><ellipse cx="'+(vp.x+44)+'" cy="'+(vp.y+16)+'" rx="29" ry="9" fill="rgba(0,0,0,.45)"/>'
@@ -1433,7 +1439,7 @@ function render(){
  var ae=document.activeElement,keepId=(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"))?ae.id:"";
  var selS=keepId?ae.selectionStart:null,selE=keepId?ae.selectionEnd:null;
  var app=document.getElementById("app");
- var html=C.screen==="room"?roomHtml():C.screen==="game"?gameHtml():homeHtml();
+ var html=C.screen==="room"?roomHtml():C.screen==="game"?gameHtml():C.screen==="restore"?restoreHtml():homeHtml();
  app.innerHTML=html;
  if(keepId){var el=document.getElementById(keepId);
   if(el){try{el.focus({preventScroll:true});}catch(e){el.focus();}
@@ -1449,7 +1455,7 @@ function wakeSync(){
  if(C.isHost&&H&&!C.solo){
   if(C.peer&&(C.peer.disconnected||C.peer.destroyed))hostPeerRecover(C.peer,C.code,C.name);
   broadcastAll();render();return;}
- if(!C.isHost&&!C.solo&&C.code&&C.screen!=="home"){
+ if(!C.isHost&&!C.solo&&C.code&&C.screen!=="home"&&C.screen!=="restore"){
   try{if(C.peer&&C.peer.disconnected)C.peer.reconnect();}catch(e){}
   if(!C.conn||!C.conn.open){clearTimeout(reconTimer);joinRoom(true);}}}
 document.addEventListener("visibilitychange",function(){
@@ -1463,12 +1469,67 @@ setInterval(function(){
  if(C.isHost&&H&&!C.solo&&C.peer&&(C.peer.disconnected||C.peer.destroyed))
   hostPeerRecover(C.peer,C.code,C.name);
 },5000);
+/* refresh-restore-v1: 重新整理留在原房間/遊戲，不跳回創房首頁 */
+var RESTORE_KEY=PEER_PREFIX+"refresh-restore-v1";
+var restoring=false;
+function clearRestore(){try{sessionStorage.removeItem(RESTORE_KEY);}catch(e){}}
+function saveRestore(){
+ if(restoring)return;
+ try{
+  if(C.screen==="home"){clearRestore();return;}
+  if(C.leaving)return;
+  if(!C.solo&&!C.code)return;
+  if(C.isHost&&!H)return;
+  var data={v:1,ts:Date.now(),screen:C.screen,name:C.name,code:C.code,mySeat:C.mySeat,
+   isHost:!!C.isHost,solo:!!C.solo,hostSeat:C.hostSeat,home:C.home,chat:C.chat,
+   freeNote:C.freeNote,seenGameId:C.seenGameId,sel:C.sel,chatDraft:C.chatDraft,miniKey:C.miniKey||"",miniStart:C.miniStart||0};
+  if(C.isHost&&H){data.H=JSON.parse(JSON.stringify(H));data.H.countdown=0;
+   if(data.H.seats)data.H.seats=data.H.seats.map(function(s){if(s)s.peerId=null;return s;});}
+  sessionStorage.setItem(RESTORE_KEY,JSON.stringify(data));
+ }catch(e){}
+}
+function restoreHtml(){
+ return '<div class="card"><h2>重新連線中…</h2><p class="sub">正在接回房間 '+esc(C.code)+' 的原座位，不用重新創房。房主頁面要保持開啟。</p>'
+ +'<button class="bigbtn" onclick="leaveAll()">離開，回到首頁</button></div>';
+}
+function tryRestore(){
+ var raw=null;try{raw=sessionStorage.getItem(RESTORE_KEY);}catch(e){}
+ if(!raw)return false;
+ var d=null;try{d=JSON.parse(raw);}catch(e){}
+ if(!d||d.v!==1||!d.name||(!d.code&&!d.solo)){clearRestore();return false;}
+ try{var q=new URLSearchParams(location.search);var room=q.get("room");
+  if(room&&(d.solo||room.toUpperCase()!==String(d.code).toUpperCase()))return false;}catch(e){}
+ C.name=d.name;C.nameDraft=d.name;C.codeDraft=d.solo?"":d.code;C.code=d.code||"";
+ C.mySeat=(typeof d.mySeat==="number"?d.mySeat:0);C.hostSeat=d.hostSeat||0;if(d.home)C.home=d.home;
+ C.chat=d.chat||[];C.freeNote=d.freeNote||"";C.seenGameId=d.seenGameId||0;C.sel=(typeof d.sel==="number"?d.sel:-1);C.chatDraft=d.chatDraft||"";C.miniKey=d.miniKey||"";C.miniStart=d.miniStart||0;
+ C.leaving=false;C.error="";C.busy="";
+ if(d.isHost&&d.H&&d.H.seats){
+  H=d.H;H.countdown=0;C.isHost=true;C.solo=!!d.solo;
+  if(typeof H.hostSeat==="number")C.mySeat=H.hostSeat;
+  var guestAway=false;
+  H.seats.forEach(function(s,i){if(!s)return;s.peerId=null;
+   if(i===H.hostSeat){s.connected=true;s.awayBot=false;if("away" in s)s.away=false;}
+   else if(!s.isBot){s.connected=false;if("away" in s)s.away=false;if(H.started){s.awayBot=true;guestAway=true;}}});
+  C.screen=H.started?"game":"room";C.room=roomView();C.hostSeat=H.hostSeat;
+  if(!C.solo&&typeof Peer!=="undefined")reopenHostPeer(C.code,C.name);
+  setTimeout(function(){if(!C.isHost||!H)return;checkReady();scheduleBot();render();},guestAway?5000:600);
+  return true;
+ }
+ if(d.solo){clearRestore();return false;}
+ C.isHost=false;C.solo=false;H=null;C.room=null;C.screen="restore";restoring=true;
+ setTimeout(function(){restoring=false;if(!C.leaving&&C.screen==="restore")joinRoom(true);},50);
+ return true;
+}
+setInterval(saveRestore,800);
+window.addEventListener("pagehide",saveRestore);
+window.addEventListener("beforeunload",saveRestore);
 (function init(){
  try{
   var q=new URLSearchParams(location.search);
   var room=q.get("room");
   if(room)C.codeDraft=room.toUpperCase().slice(0,5);
  }catch(e){}
+ tryRestore();
  render();
 })();
 </script>
